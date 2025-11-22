@@ -1,0 +1,30 @@
+# PROJECT: Hospital Appointment System (Antigravity Edition)
+
+## 1. MİMARİ
+- **Backend:** Ruby on Rails 8 (API Only)
+- **Frontend:** Single HTML File (Tailwind CSS + Vanilla JS)
+- **Database:** PostgreSQL
+- **Test:** Minitest (Default), Cucumber (BDD), Cypress (E2E)
+
+## 2. VERİ MODELLERİ (Database Schema)
+- **Doctor:**
+  - has_many :appointments
+  - Attributes: name (string), branch (string), title (string)
+- **Appointment:**
+  - belongs_to :doctor
+  - Attributes: patient_name, start_time, status (enum: pending, confirmed, cancelled)
+  - Validation: Doctor availability check (no overlapping appointments)
+
+## 3. API ENDPOINTLERİ
+- GET /doctors (Tüm doktorları listeler)
+- POST /appointments (Randevu oluşturur - Validasyon içerir)
+
+## 4. KURULUM & ÇALIŞTIRMA
+1. `bundle install`
+2. `rails db:setup`
+3. `rails s`
+4. Open `http://127.0.0.1:3000/index.html`
+
+## 5. NOTLAR
+- Bu proje "Vibe Coding" yaklaşımıyla geliştirilmiştir.
+- Frontend, `public/index.html` içinde bulunur ve doğrudan API ile konuşur.

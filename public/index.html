@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Google Antigravity - Hastane Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        const API_URL = 'http://127.0.0.1:3000';
+
+        // Doktorlari Getir
+        async function loadDoctors() {
+            try {
+                const response = await fetch(`${API_URL}/doctors`);
+                const doctors = await response.json();
+                const list = document.getElementById('doctorList');
+                const select = document.getElementById('doctorSelect');
+                
+                list.innerHTML = '';
+                select.innerHTML = '';
+
+                doctors.forEach(doc => {
+                    // Listeye ekle
+                    list.innerHTML += `<div class="p-4 bg-white shadow rounded mb-2 border-l-4 border-blue-500">
+                        <h3 class="font-bold text-lg">${doc.name}</h3>
+                        <p class="text-gray-600">${doc.title} - ${doc.branch}</p>
+                    </div>`;
+
+                    // Selectbox'a ekle
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.text = doc.name;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error('Hata:', err);
+            }
+        }
+
+        // Randevu Al
+        async function createAppointment(e) {
+            e.preventDefault();
+            const data = {
+                doctor_id: document.getElementById('doctorSelect').value,
+                patient_name: document.getElementById('patientName').value,
+                start_time: document.getElementById('appDate').value + 'T' + document.getElementById('appTime').value + ':00'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/appointments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ appointment: data })
+                });
+                const result = await response.json();
+                
+                const msgDiv = document.getElementById('message');
+                if (response.ok) {
+                    msgDiv.innerHTML = `<div class="bg-green-100 text-green-700 p-3 rounded">✅ ${result.message}</div>`;
+                } else {
+                    // Validasyon hatalarini goster
+                    let errorMsg = result.error ? JSON.stringify(result.error) : 'Bilinmeyen hata';
+                    if(result.details) errorMsg = JSON.stringify(result.details);
+                    msgDiv.innerHTML = `<div class="bg-red-100 text-red-700 p-3 rounded">❌ ${errorMsg}</div>`;
+                }
+            } catch (err) {
+                alert('Baglanti Hatasi!');
+            }
+        }
+
+        window.onload = loadDoctors;
+    </script>
+</head>
+<body class="bg-gray-100 p-10 font-sans">
+    <div class="max-w-4xl mx-auto grid grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-2xl font-bold mb-4 text-blue-600">Randevu Al</h2>
+            <form onsubmit="createAppointment(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-2">Hasta Adı</label>
+                    <input type="text" id="patientName" class="w-full p-2 border rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-2">Doktor Seç</label>
+                    <select id="doctorSelect" class="w-full p-2 border rounded"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    <div>
+                        <label class="block text-sm font-bold mb-2">Tarih</label>
+                        <input type="date" id="appDate" class="w-full p-2 border rounded" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-2">Saat</label>
+                        <input type="time" id="appTime" class="w-full p-2 border rounded" required>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded hover:bg-blue-700 font-bold">Randevu Oluştur</button>
+            </form>
+            <div id="message" class="mt-4"></div>
+        </div>
+
+        <div>
+            <h2 class="text-2xl font-bold mb-4 text-gray-700">Doktorlarımız</h2>
+            <div id="doctorList">Yükleniyor...</div>
+        </div>
+    </div>
+</body>
+</html>
